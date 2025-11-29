@@ -1,0 +1,30 @@
+# Virtual Environment
+venv/
+.venv/
+
+# Data files - raw, processed, and database
+data/
+
+# Saved models
+models/
+
+# Log files
+logs/
+
+# Test results and reports
+results/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# IDE folders
+.idea/
+.vscode/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints
+
+# OS-specific files
+.DS_Store
+Thumbs.db

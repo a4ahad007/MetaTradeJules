@@ -1,0 +1,105 @@
+# ============================================
+# EUR/USD GBC - Master Configuration
+# ============================================
+
+project:
+  name: "EURUSD_GBC"
+  version: "1.0.0"
+  random_seed: 42
+
+paths:
+  database: "data/database/eurusd.db"
+  raw_data: "data/raw"
+  processed_data: "data/processed"
+  models: "models"
+  logs: "logs"
+  results: "results"
+
+data:
+  symbol: "EURUSD=X"
+  timeframes: ["15m", "1h", "4h"]
+  start_date: "2020-01-01"
+  end_date: "2024-12-31"
+  train_ratio: 0.70
+  validation_ratio: 0.15
+  test_ratio: 0.15
+
+features:
+  technical:
+    sma_periods: [10, 20, 50, 100, 200]
+    ema_periods: [10, 20, 50, 100, 200]
+    rsi_periods: [7, 14, 21]
+    macd: {fast: 12, slow: 26, signal: 9}
+    bollinger: {period: 20, std: 2}
+    atr_period: 14
+  statistical:
+    lookback_windows: [10, 20, 50, 100]
+    use_autocorrelation: true
+    use_entropy: true
+  mathematical:
+    hurst_window: 100
+    fractal_window: 100
+    use_wavelets: true
+  time_based:
+    use_hour: true
+    use_day_of_week: true
+    use_session: true
+
+target:
+  type: "direction"           # direction or magnitude
+  horizon: 1                  # periods ahead to predict
+  min_movement_pips: 5        # minimum pips to consider valid signal
+
+model:
+  primary: "lightgbm"
+  use_ensemble: true
+  ensemble_models: ["lightgbm", "xgboost", "catboost"]
+  
+  lightgbm:
+    n_estimators: 500
+    max_depth: 7
+    learning_rate: 0.05
+    num_leaves: 31
+    min_child_samples: 50
+    subsample: 0.8
+    colsample_bytree: 0.8
+    reg_alpha: 0.1
+    reg_lambda: 0.1
+    
+  xgboost:
+    n_estimators: 500
+    max_depth: 6
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    
+  catboost:
+    iterations: 500
+    depth: 6
+    learning_rate: 0.05
+
+training:
+  early_stopping_rounds: 50
+  cv_folds: 5
+  use_time_series_split: true
+  
+hyperparameter_tuning:
+  enabled: true
+  n_trials: 100
+  timeout_seconds: 3600
+
+backtest:
+  initial_capital: 10000
+  position_size_pct: 0.02
+  spread_pips: 0.8
+  commission_per_lot: 7.0
+  slippage_pips: 0.2
+  stop_loss_pips: 20
+  take_profit_pips: 40
+  min_probability_threshold: 0.55
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s | %(levelname)s | %(message)s"
+  file_rotation_mb: 10
+  backup_count: 5
